@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Conexão com o TikTok</title>
+<style>
+body{margin:0;padding:24px;font:16px/1.5 system-ui,sans-serif;background:#111;color:#f2f2f0}
+main{max-width:520px;margin:0 auto}
+code{display:block;word-break:break-all;background:#222;border:1px solid #444;border-radius:8px;padding:12px;margin:12px 0}
+button{font:inherit;padding:10px 16px;border-radius:8px;border:0;background:#fe2c55;color:#fff;cursor:pointer}
+.erro{color:#ff7a93}
+</style></head><body><main>
+<h1>Conexão com o TikTok</h1>
+<div id="r"></div>
+</main>
+<script>
+// Página de retorno do login da TikTok (Social Media Total, módulo 7). Ela só MOSTRA o código:
+// nada é enviado pra lugar nenhum. A pessoa copia e cola no Terminal, no conectar-tiktok.py.
+const q = new URLSearchParams(location.search), r = document.getElementById('r');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if (q.get('code')) {
+  r.innerHTML = `<p>Copie este código e cole no Terminal, onde o <b>conectar-tiktok.py</b> está esperando. Ele vale poucos minutos e só uma vez.</p>
+    <code id="c">${esc(q.get('code'))}</code><button onclick="navigator.clipboard.writeText(document.getElementById('c').textContent).then(()=>this.textContent='Copiado ✓')">Copiar código</button>`;
+  history.replaceState(null, '', location.pathname);  // tira o código da barra de endereço
+} else {
+  r.innerHTML = `<p class="erro">A TikTok não devolveu o código (${esc(q.get('error_description') || q.get('error') || 'sem motivo')}). Rode o conectar-tiktok.py de novo.</p>`;
+}
+</script></body></html>

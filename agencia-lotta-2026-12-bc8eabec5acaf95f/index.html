@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aprovação de posts · Agência Lotta</title>
+<style>
+:root{--fundo:#f6f5f2;--texto:#1b1b1b;--suave:#5b5b5b;--cartao:#fff;--linha:#dcdad3;--ok:#16a34a;--aviso:#b45309;--aviso-fundo:#fff7e6;--erro:#dc2626}
+@media (prefers-color-scheme:dark){:root{--fundo:#121212;--texto:#f2f2f0;--suave:#b5b5b0;--cartao:#1d1d1c;--linha:#383835;--ok:#22c55e;--aviso:#fbbf24;--aviso-fundo:#2a2210;--erro:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 120px}
+h1{font-size:1.3rem;margin:8px 0 4px} .sub{color:var(--suave);margin:0 0 16px}
+.secao{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--suave);margin:24px 0 8px}
+article{background:var(--cartao);border:1px solid var(--linha);border-radius:14px;padding:16px;margin:0 0 18px}
+.topo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.selo{font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:99px;border:1px solid var(--linha)}
+.selo.ok{color:var(--ok);border-color:var(--ok)} .selo.aj{color:var(--aviso);border-color:var(--aviso)}
+h2{font-size:1.05rem;margin:4px 0} .quando{color:var(--suave);font-size:.9rem;margin:0 0 10px}
+.galeria{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:10px}
+.galeria>*{flex:0 0 100%;scroll-snap-align:center;max-height:70vh;object-fit:contain;background:#000;border-radius:10px;width:100%}
+.dica{font-size:.8rem;color:var(--suave);text-align:center;margin:4px 0 0}
+label.t{display:block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--suave);margin:14px 0 6px}
+textarea{width:100%;font:inherit;font-size:16px;color:var(--texto);background:var(--fundo);border:1px solid var(--linha);border-radius:10px;padding:10px;min-height:90px;resize:vertical}
+textarea.erro{border-color:var(--erro);box-shadow:0 0 0 3px color-mix(in srgb,var(--erro) 25%,transparent)}
+.nota{font-size:.8rem;color:var(--suave);margin-top:4px} .rasc{font-size:.8rem;color:var(--aviso);margin-top:4px}
+.redes{display:flex;flex-wrap:wrap;gap:14px} .redes label{display:flex;gap:6px;align-items:center;font-weight:600}
+.fora{font-size:.85rem;color:var(--suave);margin-top:6px;opacity:.8}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px} .acoes button{flex:1 1 200px}
+button{font:inherit;font-weight:700;padding:13px 14px;border-radius:12px;border:1px solid var(--linha);background:var(--cartao);color:var(--texto);cursor:pointer}
+.b-ok{background:var(--ok);border-color:var(--ok);color:#fff} .b-aj{border-color:var(--aviso);color:var(--aviso)}
+.b-ok.fraco{background:transparent;color:var(--ok)} .b-aj.forte{background:var(--aviso);color:#fff}
+.link{background:none;border:0;padding:8px 0 0;color:var(--suave);text-decoration:underline;font-weight:400}
+.caixa{border-radius:12px;padding:12px 14px;margin:0 0 12px;line-height:1.45}
+.caixa.aj{background:var(--aviso-fundo);border:1px solid var(--aviso)} .caixa.ok{border:1px solid var(--ok)}
+.caixa.conf{border:1px solid var(--erro);margin-top:12px}
+.caixa p{margin:0 0 8px} .pedido{white-space:pre-wrap;word-break:break-word;background:var(--fundo);border-radius:8px;padding:8px 10px;margin:6px 0}
+.barra{position:fixed;left:0;right:0;bottom:0;background:var(--cartao);border-top:1px solid var(--linha);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.barra div{max-width:640px;margin:0 auto;display:flex;gap:8px} .barra .b-ok{flex:1}
+.barra button:disabled{opacity:.5;cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:10px;max-width:calc(100% - 32px);text-align:center;z-index:9}
+.destaque{animation:pisca 2s ease-out 1}@keyframes pisca{0%{box-shadow:0 0 0 4px var(--aviso)}100%{box-shadow:0 0 0 0 transparent}}
+[hidden]{display:none!important}
+</style></head><body><main id="app"></main>
+<div class="barra"><div>
+  <button class="b-ok" id="enviar" onclick="enviar()">Enviar respostas pelo WhatsApp</button>
+  <button id="copiar" onclick="copiar()" title="Copiar a resposta pra colar onde quiser">Copiar</button>
+</div></div>
+<script id="dados" type="application/json">{"cliente": "Agência Lotta", "pacote": "202612141754", "whatsapp": "", "editora": "a equipe", "redesMarca": ["instagram", "facebook"], "posts": [{"id": "P04", "formato": "reel", "data": "2026-12-14", "hora": "17:50", "legenda": "Esse é o Jorge, dono de restaurante.\n\nSexta à noite e a casa vazia: o cliente até tentou, mas não viu o cardápio, não entendeu o preço e ninguém respondeu.\n\nCom cardápio digital e atendimento que responde, a história muda: casa cheia, cliente respondido, dono tranquilo.\n\nQuer uma análise gratuita do seu cardápio e do seu Instagram? Chama a Lotta no WhatsApp.\n\n#restaurante #cardapiodigital #marketingpararestaurantes #agencialotta #recife", "cta": "Chame no WhatsApp", "status": "em_aprovacao", "midias": [{"src": "midia/2026-12-14_1800_reel_jorge-restaurante.mp4", "tipo": "video"}], "redes": ["instagram", "facebook"]}]}</script>
+<script>
+const D = JSON.parse(document.getElementById('dados').textContent);
+const NOME = {instagram:'Instagram', facebook:'Facebook', tiktok:'TikTok', youtube:'YouTube'};
+const SELO = {reel:'🎬 Reel', carrossel:'🖼️ Carrossel', story:'📲 Story', foto:'🖼️ Foto'};
+const ORDEM = ['instagram','facebook','tiktok','youtube'];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chave = id => `smt:${D.pacote}:${id}`;
+const ler = id => { try { return JSON.parse(localStorage.getItem(chave(id)) || '{}'); } catch(_) { return {}; } };
+const gravar = (id, m) => { try { const r = Object.assign(ler(id), m); localStorage.setItem(chave(id), JSON.stringify(r)); } catch(_) {} };
+const quando = iso => { const d = new Date(iso); return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}) + ' às ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); };
+function toast(m){ document.querySelectorAll('.toast').forEach(t=>t.remove()); const t=document.createElement('div'); t.className='toast'; t.textContent=m; t.setAttribute('role','status'); document.body.appendChild(t); setTimeout(()=>t.remove(),4000); }
+function aceita(rede, fmt){ return (rede === 'tiktok' || rede === 'youtube') ? fmt === 'reel' : true; }
+function motivo(rede){ return rede === 'tiktok' ? 'aqui só vai reel' : 'aqui só vai vídeo (reel)'; }
+
+function card(p){
+  const s = ler(p.id);
+  const legenda = s.legenda ?? p.legenda;
+  const possiveis = ORDEM.filter(r => (p.redes.includes(r) || D.redesMarca.includes(r)) && aceita(r, p.formato) && p.redes.includes(r));
+  const fora = ORDEM.filter(r => (p.redes.includes(r) || D.redesMarca.includes(r)) && !aceita(r, p.formato));
+  const desl = s.redesDesligadas || [];
+  const midias = p.midias.map((m,i) => m.tipo === 'video'
+    ? `<video src="${esc(m.src)}" controls playsinline preload="metadata"></video>`
+    : `<img src="${esc(m.src)}" alt="Slide ${i+1} de ${p.midias.length}" loading="lazy">`).join('');
+  let estado = '';
+  if (s.enviadoEm && s.decisao === 'ajuste') estado = `<div class="caixa aj"><p><b>📝 Seu pedido de ajuste foi enviado</b></p><div class="pedido">${esc(s.pedidoEnviado)}</div><p class="nota">Enviado em ${quando(s.enviadoEm)}. ${esc(cap(D.editora))} manda a nova versão. Você não precisa fazer mais nada.</p></div>`;
+  else if (s.enviadoEm && s.decisao === 'aprovado') estado = `<div class="caixa ok"><b>✅ Aprovação enviada</b> em ${quando(s.enviadoEm)}.</div>`;
+  else if (s.decisao === 'aprovado') estado = `<div class="caixa ok"><b>✅ Aprovado.</b> Falta tocar em <b>Enviar respostas</b> lá embaixo. <button class="link" onclick="desfazer('${p.id}')">mudar</button></div>`;
+  else if (s.decisao === 'ajuste') estado = `<div class="caixa aj"><p><b>📝 Ajuste anotado.</b> Falta tocar em <b>Enviar respostas</b> lá embaixo.</p><div class="pedido">${esc(s.pedido)}</div><button class="link" onclick="desfazer('${p.id}')">mudar</button></div>`;
+  const decidido = !!s.decisao && !s.enviadoEm;
+  const selo = s.decisao === 'aprovado' ? '<span class="selo ok">Aprovado</span>' : s.decisao === 'ajuste' ? '<span class="selo aj">Ajuste pedido</span>' : (p.status === 'ajuste_pedido' ? '<span class="selo aj">Nova versão</span>' : '<span class="selo">Esperando você</span>');
+  return `<article id="post-${p.id}" data-id="${p.id}">
+    <div class="topo"><span class="selo">${SELO[p.formato] || esc(p.formato)}${p.midias.length > 1 ? ' · ' + p.midias.length : ''}</span>${selo}</div>
+    <h2>${esc(p.id)}</h2><p class="quando">Publicação prevista: ${esc(p.data.split('-').reverse().join('/'))} às ${esc(p.hora)}</p>
+    ${estado}
+    <div class="galeria">${midias}</div>${p.midias.length > 1 ? `<p class="dica">Arraste pro lado pra ver os ${p.midias.length}</p>` : ''}
+    ${p.formato !== 'story' ? `<label class="t">Legenda</label><textarea class="legenda" ${decidido ? 'disabled' : ''}>${esc(legenda)}</textarea>
+      ${s.legenda != null && s.legenda !== p.legenda ? '<div class="rasc">✏️ Legenda editada por você. Vai junto na resposta.</div>' : '<div class="nota">Só mudou o texto? Edite aqui e aprove: não precisa pedir ajuste.</div>'}` : ''}
+    ${(possiveis.length || fora.length) ? `<label class="t">Onde vai sair${possiveis.length > 1 ? ' (desmarque o que não quiser)' : ''}</label>
+      <div class="redes">${possiveis.map(r => `<label><input type="checkbox" data-rede="${r}" ${desl.includes(r) ? '' : 'checked'} ${decidido ? 'disabled' : ''}> ${NOME[r]}</label>`).join('')}</div>
+      ${fora.map(r => `<div class="fora">☐ <b>${NOME[r]}</b>: ${motivo(r)}</div>`).join('')}` : ''}
+    ${decidido ? '' : `<label class="t">${s.enviadoEm && s.decisao === 'ajuste' ? 'Esqueceu algo? Escreva e envie de novo' : 'Precisa ajustar? Escreva aqui o que muda'}</label>
+      <textarea class="pedido-campo" placeholder="Ex: corta o começo, troca a foto do slide 2...">${esc(s.rascunho || '')}</textarea>
+      ${s.rascunho ? '<div class="rasc">✏️ Ainda não enviado. Fica guardado aqui até você enviar.</div>' : ''}
+      <div class="conf" hidden></div>
+      <div class="acoes"><button class="b-ok" onclick="aprovar('${p.id}')">✅ Aprovar</button><button class="b-aj" onclick="ajuste('${p.id}')">📝 Pedir ajuste</button></div>`}
+  </article>`;
+}
+
+function render(foco){
+  const pend = D.posts;
+  document.getElementById('app').innerHTML = `<h1>Posts para aprovar</h1>
+    <p class="sub">${esc(D.cliente)} · ${pend.length} ${pend.length === 1 ? 'post' : 'posts'}. Nada vai ao ar antes da sua resposta.</p>
+    ${pend.map(card).join('')}`;
+  atualizarBarra();
+  if (foco) { const el = document.getElementById('post-' + foco); if (el) { el.scrollIntoView({block:'center'}); el.classList.add('destaque'); } }
+}
+
+function atualizarBarra(){
+  const n = D.posts.filter(p => { const s = ler(p.id); return s.decisao && !s.enviadoEm; }).length;
+  const b = document.getElementById('enviar');
+  b.disabled = n === 0; document.getElementById('copiar').disabled = n === 0;
+  b.textContent = n ? `Enviar ${n} ${n === 1 ? 'resposta' : 'respostas'} pelo WhatsApp` : 'Decida um post pra enviar';
+}
+
+document.addEventListener('input', e => {
+  const art = e.target.closest('article'); if (!art) return; const id = art.dataset.id;
+  if (e.target.classList.contains('pedido-campo')) { gravar(id, {rascunho: e.target.value}); const c = art.querySelector('.conf'); if (c) c.hidden = true; }
+  if (e.target.classList.contains('legenda')) { const p = D.posts.find(x => x.id === id); gravar(id, {legenda: e.target.value === p.legenda ? null : e.target.value}); }
+});
+document.addEventListener('change', e => {
+  if (!e.target.dataset.rede) return; const art = e.target.closest('article');
+  const caixas = [...art.querySelectorAll('input[data-rede]')];
+  if (caixas.every(c => !c.checked)) { e.target.checked = true; toast('Deixe pelo menos uma rede marcada.'); return; }
+  gravar(art.dataset.id, {redesDesligadas: caixas.filter(c => !c.checked).map(c => c.dataset.rede)});
+});
+
+function aprovar(id, confirmado){
+  const art = document.getElementById('post-' + id), txt = art.querySelector('.pedido-campo').value.trim();
+  if (txt && !confirmado) {
+    const c = art.querySelector('.conf'); c.hidden = false;
+    c.innerHTML = `<div class="caixa conf"><p>Você escreveu um pedido de ajuste aqui em cima. Se aprovar, o post vai pra agenda <b>do jeito que está</b>, sem essas mudanças.</p>
+      <div class="acoes"><button class="b-aj forte" onclick="ajuste('${id}')">📝 Enviar como ajuste</button><button class="b-ok fraco" onclick="aprovar('${id}', true)">✅ Aprovar mesmo assim</button></div>
+      <button class="link" onclick="this.closest('.conf').hidden=true">Voltar</button></div>`;
+    c.scrollIntoView({block:'center', behavior:'smooth'}); return;
+  }
+  gravar(id, {decisao:'aprovado', nota: txt || null, enviadoEm: null}); render(id); toast('Aprovado. Falta tocar em Enviar respostas.');
+}
+function ajuste(id){
+  const art = document.getElementById('post-' + id), campo = art.querySelector('.pedido-campo');
+  if (!campo.value.trim()) { toast('Escreva no campo destacado o que precisa mudar.'); campo.classList.add('erro'); campo.focus(); setTimeout(()=>campo.classList.remove('erro'), 2500); return; }
+  const s = ler(id);
+  const pedido = s.enviadoEm && s.decisao === 'ajuste' ? s.pedidoEnviado + '\n+ ' + campo.value.trim() : campo.value.trim();
+  gravar(id, {decisao:'ajuste', pedido, enviadoEm: null}); render(id); toast('Ajuste anotado. Falta tocar em Enviar respostas.');
+}
+function desfazer(id){ const s = ler(id); gravar(id, {decisao: null, rascunho: s.decisao === 'ajuste' ? s.pedido : s.rascunho}); render(id); }
+
+function mensagem(){
+  const linhas = [`Respostas · ${D.cliente} · pacote ${D.pacote}`];
+  D.posts.forEach(p => {
+    const s = ler(p.id); if (!s.decisao || s.enviadoEm) return;
+    linhas.push('', `[${p.id}] ${s.decisao === 'aprovado' ? 'APROVADO' : 'AJUSTE'}`);
+    if (s.decisao === 'ajuste') linhas.push('Pedido:', s.pedido);
+    if (s.decisao === 'aprovado' && s.nota) linhas.push('Observação:', s.nota);
+    if (s.legenda != null && s.legenda !== p.legenda) linhas.push('Legenda nova:', s.legenda);
+    if ((s.redesDesligadas || []).length) {
+      const ficam = p.redes.filter(r => aceita(r, p.formato) && !s.redesDesligadas.includes(r));
+      linhas.push('Redes: ' + ficam.map(r => NOME[r]).join(', '));
+    }
+  });
+  return linhas.join('\n');
+}
+function marcarEnviado(){
+  const agora = new Date().toISOString();
+  D.posts.forEach(p => { const s = ler(p.id); if (s.decisao && !s.enviadoEm) gravar(p.id, {enviadoEm: agora, pedidoEnviado: s.pedido || null, rascunho: ''}); });
+  render();
+}
+function enviar(){
+  const url = 'https://wa.me/' + (D.whatsapp || '') + '?text=' + encodeURIComponent(mensagem());
+  window.open(url, '_blank'); marcarEnviado(); toast('Abrindo o WhatsApp. Confira e toque em enviar lá.');
+}
+function copiar(){
+  navigator.clipboard.writeText(mensagem()).then(() => { marcarEnviado(); toast('Resposta copiada. Cole na conversa com ' + D.editora + '.'); },
+    () => toast('Não consegui copiar. Use o botão do WhatsApp.'));
+}
+render();
+</script></body></html>
